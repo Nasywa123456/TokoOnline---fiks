@@ -3,9 +3,10 @@
 
 <head>
     <meta charset="utf-8">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <!-- The above 3 meta tags *must* come first in the head; any other head content must come *after* these tags -->
+    <!-- The above 3 meta tags must come first in the head; any other head content must come after these tags -->
 
     <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('image/icon_univ_bsi.png') }}">
     <title>tokoonline</title>
@@ -32,9 +33,9 @@
     <!-- HTML5 shim and Respond.js for IE8 support of HTML5 elements and media queries -->
     <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
     <!--[if lt IE 9]>
-		  <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
-		  <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
-		<![endif]-->
+  <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
+  <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
+  <![endif]-->
 
 </head>
 
@@ -58,7 +59,7 @@
                     <!-- Logo -->
                     <div class="header-logo">
                         <a class="logo" href="#">
-                            <img src="{{ asset('image/logo.png') }}" alt="">
+                            <img src="{{ asset('image/icon_univ_bsi.png') }}" alt="">
                         </a>
                     </div>
                     <!-- /Logo -->
@@ -71,34 +72,53 @@
                     <ul class="header-btns">
                         <!-- Cart -->
                         <li class="header-cart dropdown default-dropdown">
-                            <a class="dropdown-toggle" data-toggle="dropdown" aria-expanded="true">
+                            <a href="{{ route('order.cart') }}">
                                 <div class="header-btns-icon">
                                     <i class="fa fa-shopping-cart"></i>
+                        <!-- <span class="qty">3</span> -->
                                 </div>
-                                <strong class="text-uppercase">Keranjang</strong>
+                                    <strong class="text-uppercase">Keranjang</strong>
                             </a>
                         </li>
                         <!-- /Cart -->
-
-                        <!-- Account -->
-                        <li class="header-account dropdown default-dropdown">
-                            <div class="dropdown-toggle" role="button" data-toggle="dropdown" aria-expanded="true">
-                                <div class="header-btns-icon">
-                                    <i class="fa fa-user-o"></i>
+                        @if (Auth::check())
+                            <!-- Account -->
+                            <li class="header-account dropdown default-dropdown">
+                                <div class="dropdown-toggle" role="button" data-toggle="dropdown" aria-expanded="true">
+                                    <div class="header-btns-icon">
+                                        <i class="fa fa-user-o"></i>
+                                    </div>
+                                    <strong class="text-uppercase">{{ Auth::user()->nama }}<i
+                                            class="fa fa-caret-down"></i></strong>
                                 </div>
-                                <strong class="text-uppercase">Akun Saya<i class="fa fa-caret-down"></i></strong>
-                            </div>
-                            <a href="{{ route('auth.redirect')  }}" class="text-uppercase">Login</a>
-                            <ul class="custom-menu">
-                                <li><a href="#"><i class="fa fa-user-o"></i> My Account</a></li>
-                                <li><a href="#"><i class="fa fa-heart-o"></i> My Wishlist</a></li>
-                                <li><a href="#"><i class="fa fa-exchange"></i> Compare</a></li>
-                                <li><a href="#"><i class="fa fa-check"></i> Checkout</a></li>
-                                <li><a href="#"><i class="fa fa-unlock-alt"></i> Login</a></li>
-                                <li><a href="#"><i class="fa fa-user-plus"></i> Create An Account</a></li>
-                            </ul>
-                        </li>
-                        <!-- /Account -->
+                                <ul class="custom-menu">
+                                    <li><a href="{{route('customer.akun', Auth::user()->id) }}"><i class="fa fauser-o"></i>Akun Saya</a></li>
+                                    <li><a href="#"><i class="fa fa-check"></i> History</a></li>
+                                    <li>
+                                        <a href="#"
+                                            onclick="event.preventDefault(); document.getElementById('keluar-app').submit();"><i
+                                                class="fa fa-power-off"></i> Keluar
+                                        </a>
+                                        <!-- form keluar app -->
+                                        <form id="keluar-app" action="#" method="POST" class="d-none">
+                                            @csrf
+                                        </form>
+                                        <!-- form keluar app end -->
+                                    </li>
+                                </ul>
+                            </li>
+                        @else
+                            <li class="header-account dropdown default-dropdown">
+                                <div class="dropdown-toggle" role="button" data-toggle="dropdown" aria-expanded="true">
+                                    <div class="header-btns-icon">
+                                        <i class="fa fa-user-o"></i>
+                                    </div>
+                                    <strong class="text-uppercase">Akun Saya<i class="fa fa-caret-down"></i></strong>
+                                </div>
+                                <a href="{{ route('auth.redirect') }}" class="text-uppercase">Login</a>
+                            </li>
+                            <!-- /Account -->
+                        @endif
 
                         <!-- Mobile nav toggle-->
                         <li class="nav-toggle">
@@ -119,43 +139,43 @@
         <!-- container -->
         <div class="container">
             <div id="responsive-nav">
-                @php 
-                $kategori = DB::table('kategori')->orderBy('nama_kategori', 'asc')->get(); 
-                @endphp 
-                @if (request()->segment(1) == '' || request()->segment(1) == 'beranda') 
-                <!-- /category nav -->
-                <div class="category-nav"> 
-                    <span class="category-header">Kategori <i class="fa fa-list"></i></span> 
-                    <ul class="category-list"> 
-                        @foreach ($kategori as $row) 
-                        <li><a href="{{ route('produk.kategori', $row->id) }}">{{ $row->nama_kategori }}</a></li> 
-                        @endforeach 
-                    </ul> 
-                
-                    <ul class="category-list"> 
-                </div> 
-                @else 
-                <div class="category-nav show-on-click"> 
-                    <span class="category-header">Kategori <i class="fa fa-list"></i></span> 
-                    <ul class="category-list"> 
-                        @foreach ($kategori as $row) 
-                        <li><a href="{{ route('produk.kategori', $row->id) }}">{{ $row->nama_kategori }}</a></li> 
-                        @endforeach 
-                    </ul> 
-                </div> 
-                <!-- /category nav --> 
-                @endif 
-
+                @php
+                    $kategori = DB::table('kategori')->orderBy('nama_kategori', 'asc')->get();
+                @endphp
+                @if (request()->segment(1) == '' || request()->segment(1) == 'beranda')
+                    <!-- category nav -->
+                    <div class="category-nav">
+                        <span class="category-header">Kategori <i class="fa fa-list"></i></span>
+                        <ul class="category-list">
+                            @foreach ($kategori as $row)
+                                <li><a href="{{ route('produk.kategori', $row->id) }}">{{ $row->nama_kategori }}</a>
+                                </li>
+                            @endforeach
+                        </ul>
+                        <ul class="category-list">
+                    </div>
+                @else
+                    <div class="category-nav show-on-click">
+                        <span class="category-header">Kategori <i class="fa fa-list"></i></span>
+                        <ul class="category-list">
+                            @foreach ($kategori as $row)
+                                <li><a href="{{ route('produk.kategori', $row->id) }}">{{ $row->nama_kategori }}</a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                    <!-- /category nav -->
+                @endif
                 <!-- menu nav -->
-                <div class="menu-nav"> 
-                    <span class="menu-header">Menu <i class="fa fa-bars"></i></span> 
-                    <ul class="menu-list"> 
-                        <li><a href="{{ route('beranda') }}">Beranda</a></li> 
+                <div class="menu-nav">
+                    <span class="menu-header">Menu <i class="fa fa-bars"></i></span>
+                    <ul class="menu-list">
+                        <li><a href="{{ route('beranda') }}">Beranda</a></li>
                         <li><a href="{{ route('produk.all') }}">Produk</a></li>
-                        <li><a href="#">Lokasi</a></li> 
-                        <li><a href="#">Hubungi Kami</a></li> 
-                    </ul> 
-                </div> 
+                        <li><a href="#">Lokasi</a></li>
+                        <li><a href="#">Hubungi Kami</a></li>
+                    </ul>
+                </div>
                 <!-- menu nav -->
             </div>
         </div>
@@ -163,53 +183,55 @@
     </div>
     <!-- /NAVIGATION -->
 
-    @if (request()->segment(1) == '' || request()->segment(1) == 'beranda') 
-    <!-- HOME -->
-    <div id="home">
-        <!-- container -->
-        <div class="container">
-            <!-- home wrap -->
-            <div class="home-wrap">
-                <!-- home slick -->
-                <div id="home-slick">
-                    <!-- banner -->
-                    <div class="banner banner-1">
-                        <img src="{{ asset('frontend/banner/banner01.jpg') }}" alt="">
-                        <div class="banner-caption text-center">
-                            <h1>Jajanan Tradisional</h1>
-                            <h3 class="white-color font-weak" style="color: 30323a;">Khas Makanan Indonesia</h3>
-                            <button class="primary-btn">Pesan Sekarang</button>
+    @if (request()->segment(1) == '' || request()->segment(1) == 'beranda')
+        <!-- HOME -->
+        <div id="home">
+            <!-- container -->
+            <div class="container">
+                <!-- home wrap -->
+                <div class="home-wrap">
+                    <!-- home slick -->
+                    <div id="home-slick">
+                        <!-- banner -->
+                        <div class="banner banner-1">
+                            <img src="{{ asset('frontend/banner/banner01.jpg') }}" alt="">
+                            <div class="banner-caption text-center">
+                                <h1>Jajanan Tradisional</h1>
+                                <h3 class="font-weak" style="color: 30323a;">Khas Makanan Indonesia</h3>
+                                <button class="primary-btn">Pesan Sekarang</button>
+                            </div>
                         </div>
-                    </div>
-                    <!-- /banner -->
+                        <!-- /banner -->
 
-                    <!-- banner -->
-                    <div class="banner banner-1">
-                        <img src="{{ asset('frontend/banner/banner02.jpg') }}" alt="">
-                        <div class="banner-caption">
-                            <h1 class="primary-color">Khas Makanan Indonesia<br><span class="white-color font-weak">Jajanan Tradisional</span></h1>
-                            <button class="primary-btn">Pesan Sekarang</button>
+                        <!-- banner -->
+                        <div class="banner banner-1">
+                            <img src="{{ asset('frontend/banner/banner02.jpg') }}" alt="">
+                            <div class="banner-caption">
+                                <h1 class="primary-color">Khas Makanan Indonesia<br>
+                                    <span class="white-color font-weak">Jajanan Tradisional</span>
+                                </h1>
+                                <button class="primary-btn">Pesan Sekarang</button>
+                            </div>
                         </div>
-                    </div>
-                    <!-- /banner -->
+                        <!-- /banner -->
 
-                    <!-- banner -->
-                    <div class="banner banner-1">
-                        <img src="{{ asset('frontend/banner/banner03.jpg') }}" alt="">
-                        <div class="banner-caption">
-                            <h1 class="color: f8694a;">Khas Makanan <span>Indonesia</span></h1>
-                            <button class="primary-btn">Pesan Sekarang</button>
+                        <!-- banner -->
+                        <div class="banner banner-1">
+                            <img src="{{ asset('frontend/banner/banner03.jpg') }}" alt="">
+                            <div class="banner-caption">
+                                <h1 style="color: f8694a;">Khas Makanan <span>Indonesia</span></h1>
+                                <button class="primary-btn">Pesan Sekarang</button>
+                            </div>
                         </div>
+                        <!-- /banner -->
                     </div>
-                    <!-- /banner -->
+                    <!-- /home slick -->
                 </div>
-                <!-- /home slick -->
+                <!-- /home wrap -->
             </div>
-            <!-- /home wrap -->
+            <!-- /container -->
         </div>
-        <!-- /container -->
-    </div>
-    <!-- /HOME -->
+        <!-- /HOME -->
     @endif
 
     <!-- section -->
@@ -222,15 +244,16 @@
                 <div id="aside" class="col-md-3">
                     <!-- aside widget -->
                     <div class="aside">
-                        <h3 class="aside-title">Top Rated Product</h3>
+                        <h3 class="aside-title">Rating Produk Terbaik</h3>
                         <!-- widget product -->
                         <div class="product product-widget">
                             <div class="product-thumb">
-                                <img src="{{ asset('frontend/img/thumb-product01.jpg') }}" alt="">
+                                <img src="{{ asset('frontend/img/LAPIS-SURABAYA.jpg') }}" alt="">
                             </div>
                             <div class="product-body">
-                                <h2 class="product-name"><a href="#">Product Name Goes Here</a></h2>
-                                <h3 class="product-price">$32.50 <del class="product-old-price">$45.00</del></h3>
+                                <h2 class="product-name"><a href="#">Lapis Surabaya</a></h2>
+                                <h3 class="product-price">Rp.150.000 <del class="product-old-price">Rp.200.000</del>
+                                </h3>
                                 <div class="product-rating">
                                     <i class="fa fa-star"></i>
                                     <i class="fa fa-star"></i>
@@ -245,11 +268,11 @@
                         <!-- widget product -->
                         <div class="product product-widget">
                             <div class="product-thumb">
-                                <img src="{{ asset('frontend/img/thumb-product01.jpg') }}" alt="">
+                                <img src="{{ asset('frontend/img/es-dawet-susu.jpg') }}" alt="">
                             </div>
                             <div class="product-body">
-                                <h2 class="product-name"><a href="#">Product Name Goes Here</a></h2>
-                                <h3 class="product-price">$32.50</h3>
+                                <h2 class="product-name"><a href="#">Dawet</a></h2>
+                                <h3 class="product-price">Rp.15.000</h3>
                                 <div class="product-rating">
                                     <i class="fa fa-star"></i>
                                     <i class="fa fa-star"></i>
@@ -262,16 +285,17 @@
                         <!-- /widget product -->
                     </div>
                     <!-- /aside widget -->
-                    <!-- aside widget --> 
-                    <div class="aside"> 
-                        <h3 class="aside-title">Filter Kategori</h3> 
-                        <ul class="list-links"> 
-                            @foreach ($kategori as $row) 
-                            <li><a href="{{ route('produk.kategori', $row->id) }}">{{ $row->nama_kategori }}</a></li> 
-                            @endforeach 
-                        </ul> 
-                    </div> 
-                    <!-- /aside widget --> 
+                    <!-- aside widget -->
+                    <div class="aside">
+                        <h3 class="aside-title">Filter Kategori</h3>
+                        <ul class="list-links">
+                            @foreach ($kategori as $row)
+                                <li><a href="{{ route('produk.kategori', $row->id) }}">{{ $row->nama_kategori }}</a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                    <!-- /aside widget -->
                 </div>
                 <!-- /ASIDE -->
 
@@ -280,11 +304,12 @@
                     <!-- store top filter -->
                     <!-- /store top filter -->
 
-                    <!-- @yieldAwal -->
-                     @yield('content')
-                    <!-- @yieldAkhir -->
+                    <!-- @yieldawal -->
+                    @yield('content')
+                    <!-- @yieldakhir -->
 
                     <!-- store bottom filter -->
+
                     <!-- /store bottom filter -->
                 </div>
                 <!-- /MAIN -->
@@ -312,7 +337,8 @@
                         </div>
                         <!-- /footer logo -->
 
-                        <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna</p>
+                        <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut
+                            labore et dolore magna</p>
 
                         <!-- footer social -->
                         <ul class="footer-social">
@@ -381,9 +407,12 @@
                     <!-- footer copyright -->
                     <div class="footer-copyright">
                         <!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
-                        Copyright &copy;<script>
+                        Copyright &copy;
+                        <script>
                             document.write(new Date().getFullYear());
-                        </script> All rights reserved | This template is made with <i class="fa fa-heart-o" aria-hidden="true"></i> by <a href="https://colorlib.com" target="_blank">Colorlib</a>
+                        </script> All rights reserved | This template is made with <i
+                            class="fa fa-heart-o" aria-hidden="true"></i> by <a href="https://colorlib.com"
+                            target="_blank">Colorlib</a>
                         <!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
                     </div>
                     <!-- /footer copyright -->
@@ -402,6 +431,7 @@
     <script src="{{ asset('frontend/js/nouislider.min.js') }}"></script>
     <script src="{{ asset('frontend/js/jquery.zoom.min.js') }}"></script>
     <script src="{{ asset('frontend/js/main.js') }}"></script>
+    <script type="text/javascript" src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="{{ config('midtrans.client_key') }}"></script>
 
 </body>
 
